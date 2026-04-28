@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(uuid())
+  email       String    @unique
+  password    String
+  name        String?
+  avatarUrl   String?   
+  otpCode     String?
+  otpExpires  DateTime?
+  isVerified  Boolean   @default(false)
+
+  folders     Folder[]
+  notes       Note[]    // <--- დავამატოთ ეს კავშირი
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  color     String   @default("#4A90E2")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes     Note[]
+  createdAt DateTime @default(now())
+}
+
+model Note {
+  id               String   @id @default(uuid())
+  title            String
+  content          String   @db.Text
+  formattedContent String?  @db.Text 
+  isPinned         Boolean  @default(false)
+  
+  folderId         String
+  folder           Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  
+  userId           String   // <--- პირდაპირი კავშირი იუზერთან
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
