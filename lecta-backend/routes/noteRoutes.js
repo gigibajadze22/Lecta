@@ -13,5 +13,6 @@ router.delete('/folders/:folderId', noteCtrl.deleteFolder);
 router.post('/notes', noteCtrl.createNote);
 router.patch('/notes/:id', noteCtrl.updateNote);
 router.delete('/notes/:id', noteCtrl.deleteNote);
+router.post('/ai/process', noteCtrl.processAiRequest);
 
 export default router;

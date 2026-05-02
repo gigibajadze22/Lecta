@@ -4,12 +4,13 @@ import {
   ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Keyboard, Animated 
 } from 'react-native';
 import client from '../api/client';
+import { useTranslation } from 'react-i18next';
 
 export default function RegisterScreen({ navigation }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
   const [loading, setLoading] = useState(false);
   
-  // ⚡ ლამაზი შეტყობინების სთეითი
   const [alertConfig, setAlertConfig] = useState({ visible: false, message: '', type: 'error' });
   const fadeAnim = useState(new Animated.Value(0))[0];
 
@@ -19,14 +20,14 @@ export default function RegisterScreen({ navigation }) {
     
     setTimeout(() => {
       Animated.timing(fadeAnim, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
-        setAlertConfig({ ...alertConfig, visible: false });
+        setAlertConfig(prev => ({ ...prev, visible: false }));
       });
     }, 2500);
   };
 
   const handleRegister = async () => {
     const { name, email, password } = formData;
-    if (!name || !email || !password) return showAlert('გთხოვთ შეავსოთ ყველა ველი', 'error');
+    if (!name || !email || !password) return showAlert(t('field_required'), 'error');
 
     const trimmedEmail = email.toLowerCase().trim();
     Keyboard.dismiss();
@@ -40,13 +41,20 @@ export default function RegisterScreen({ navigation }) {
       });
 
       if (res.data.status === 'success') {
-        showAlert("კოდი გაიგზავნა! გადაგიყვანთ...", "success");
+        showAlert(t('otp_sent'), "success");
         setTimeout(() => {
           navigation.navigate('OTP', { email: trimmedEmail });
         }, 2000);
       }
     } catch (error) {
-      showAlert(error.response?.data?.message || 'რეგისტრაცია ვერ მოხერხდა', 'error');
+      const serverMsg = error.response?.data?.message;
+
+      // სერვერიდან წამოსული შეცდომების თარგმნა (მაგ: მომხმარებელი უკვე არსებობს)
+      if (serverMsg === "მომხმარებელი ამ მეილით უკვე არსებობს" || serverMsg?.includes("exists")) {
+        showAlert(t('user_exists'), 'error');
+      } else {
+        showAlert(serverMsg || t('error'), 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -54,8 +62,6 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
-      
-      {/* ⚡ Custom Alert Component */}
       {alertConfig.visible && (
         <Animated.View style={[styles.alertBox, { opacity: fadeAnim, backgroundColor: alertConfig.type === 'success' ? '#10B981' : '#EF4444' }]}>
           <Text style={styles.alertIcon}>{alertConfig.type === 'success' ? '✓' : '✕'}</Text>
@@ -66,20 +72,20 @@ export default function RegisterScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.miniLogo}>Lecta</Text>
-          <Text style={styles.title}>რეგისტრაცია</Text>
-          <Text style={styles.subtitle}>შექმენით ანგარიში დასაწყებად</Text>
+          <Text style={styles.title}>{t('register')}</Text>
+          <Text style={styles.subtitle}>{t('register_subtitle')}</Text>
         </View>
         
         <View style={styles.form}>
           <TextInput
-            placeholder="სრული სახელი"
+            placeholder={t('full_name')}
             placeholderTextColor="#94A3B8"
             style={styles.input}
             onChangeText={(val) => setFormData({ ...formData, name: val })}
             value={formData.name}
           />
           <TextInput
-            placeholder="ელ-ფოსტა"
+            placeholder={t('email')}
             placeholderTextColor="#94A3B8"
             style={styles.input}
             autoCapitalize="none"
@@ -88,7 +94,7 @@ export default function RegisterScreen({ navigation }) {
             value={formData.email}
           />
           <TextInput
-            placeholder="პაროლი"
+            placeholder={t('password')}
             placeholderTextColor="#94A3B8"
             style={styles.input}
             secureTextEntry
@@ -101,13 +107,13 @@ export default function RegisterScreen({ navigation }) {
             onPress={handleRegister} 
             disabled={loading}
           >
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.mainBtnText}>რეგისტრაცია</Text>}
+            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.mainBtnText}>{t('register')}</Text>}
           </TouchableOpacity>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>უკვე გაქვთ ანგარიში? </Text>
+            <Text style={styles.footerText}>{t('have_account')} </Text>
             <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-              <Text style={styles.linkText}>შესვლა</Text>
+              <Text style={styles.linkText}>{t('login')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -130,7 +136,6 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
   footerText: { color: '#64748B', fontSize: 15 },
   linkText: { color: '#6366F1', fontSize: 15, fontWeight: '800' },
-  // ⚡ Alert Styles
   alertBox: { position: 'absolute', top: 50, left: 20, right: 20, padding: 15, borderRadius: 15, flexDirection: 'row', alignItems: 'center', zIndex: 1000, elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2 },
   alertIcon: { color: '#fff', fontSize: 20, fontWeight: 'bold', marginRight: 10 },
   alertText: { color: '#fff', fontWeight: '600', fontSize: 14, flex: 1 }

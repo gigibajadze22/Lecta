@@ -3,12 +3,21 @@
     "name": "Lecta-App",
     "slug": "lecta-frontend",
     "version": "1.0.0",
-    "android": {
-      "permissions": [],
-      "blockedPermissions": ["android.permission.DETECT_SCREEN_CAPTURE"]
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
     },
-    "experiments": {
-      "tsconfigPaths": true
-    }
+    "android": {
+      "permissions": [
+        "android.permission.DETECT_SCREEN_CAPTURE"
+      ],
+      "package": "com.gigib.lecta",
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "plugins": []
   }
 }

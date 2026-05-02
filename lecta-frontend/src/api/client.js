@@ -2,8 +2,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const client = axios.create({
-  // შეამოწმე ipconfig-ით და აქ ჩაწერე ზუსტი მისამართი
-  baseURL: 'http://192.168.100.6:3000/api', 
+  // შეცვლილია .6-დან .5-ზე შენი ipconfig-ის მიხედვით
+  baseURL: 'http://192.168.100.5:3000/api', 
   timeout: 5000, // 5 წამზე მეტხანს არ ალოდინო იუზერი
   headers: {
     'Content-Type': 'application/json',

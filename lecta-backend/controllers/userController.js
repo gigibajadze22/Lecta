@@ -142,8 +142,8 @@ export const forgotPassword = async (req, res, next) => {
 
         await sendEmail({
             email: normalizedEmail,
-            subject: 'Lecta - პაროლის აღდგენა',
-            message: `თქვენი აღდგენის კოდია: ${otp}`
+            subject: 'Lecta - Reset Password',
+            message: `Your OTP code: ${otp}`
         });
 
         res.json({ status: 'success', message: "აღდგენის კოდი გაიგზავნა მეილზე" });

@@ -4,8 +4,10 @@ import {
   ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Modal 
 } from 'react-native';
 import client from '../api/client';
+import { useTranslation } from 'react-i18next';
 
 export default function ForgotPasswordScreen({ navigation }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [alertConfig, setAlertConfig] = useState({ visible: false, message: '', isSuccess: true });
@@ -21,16 +23,23 @@ export default function ForgotPasswordScreen({ navigation }) {
   };
 
   const handleSendOTP = async () => {
-    if (!email) return showAlert('გთხოვთ, შეიყვანოთ მეილი', false);
+    if (!email) return showAlert(t('field_required'), false);
 
     setLoading(true);
     try {
       const res = await client.post('/auth/forgot-password', { email: email.toLowerCase().trim() });
       if (res.data.status === 'success') {
-        showAlert('კოდი გაიგზავნა მეილზე!', true);
+        showAlert(t('otp_sent'), true);
       }
     } catch (error) {
-      showAlert(error.response?.data?.message || 'მეილი ვერ მოიძებნა', false);
+      const serverMsg = error.response?.data?.message;
+
+      // თუ ბექენდი აბრუნებს შეცდომას ქართულად, ჩვენ მას ვანაცვლებთ i18n გასაღებით
+      if (serverMsg === "მომხმარებელი ვერ მოიძებნა" || serverMsg === "User not found") {
+        showAlert(t('invalid_credentials'), false);
+      } else {
+        showAlert(serverMsg || t('error'), false);
+      }
     } finally {
       setLoading(false);
     }
@@ -40,18 +49,18 @@ export default function ForgotPasswordScreen({ navigation }) {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>← უკან</Text>
+          <Text style={styles.backText}>← {t('cancel')}</Text>
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <Text style={styles.mainTitle}>პაროლის აღდგენა</Text>
-          <Text style={styles.subTitle}>შეიყვანეთ თქვენი მეილი აღდგენის კოდის მისაღებად</Text>
+          <Text style={styles.mainTitle}>{t('forgot_password')}</Text>
+          <Text style={styles.subTitle}>{t('restore_password')}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputWrapper}>
             <TextInput
-              placeholder="თქვენი ელ-ფოსტა"
+              placeholder={t('email')}
               placeholderTextColor="#94A3B8"
               style={styles.input}
               autoCapitalize="none"
@@ -66,7 +75,7 @@ export default function ForgotPasswordScreen({ navigation }) {
             onPress={handleSendOTP} 
             disabled={loading}
           >
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>კოდის გაგზავნა</Text>}
+            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('confirm')}</Text>}
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -109,4 +118,4 @@ const styles = StyleSheet.create({
   alertEmoji: { fontSize: 32, color: '#22C55E' },
   alertEmojiError: { color: '#EF4444' },
   alertText: { fontSize: 16, color: '#0F172A', textAlign: 'center', fontWeight: '600' }
-}); 
+});

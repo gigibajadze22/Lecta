@@ -4,30 +4,38 @@ import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform 
 } from 'react-native';
 import client from '../api/client';
+import { useTranslation } from 'react-i18next';
 
 export default function OTPScreen({ route, navigation }) {
+  const { t } = useTranslation();
   const { email } = route.params || { email: '' };
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleVerify = async () => {
-    if (otp.length < 6) return Alert.alert('შეცდომა', 'შეიყვანეთ 6-ნიშნა კოდი');
+    if (otp.length < 6) return Alert.alert(t('error'), t('enter_otp'));
 
     setLoading(true);
     try {
-      // ენდპოინტი: /auth/verify-otp (დარწმუნდი რომ ბექენდშიც ასეა)
       const res = await client.post('/auth/verify-otp', { 
         email: email.toLowerCase().trim(), 
         otp: otp.trim() 
       });
 
       if (res.data.status === 'success') {
-        Alert.alert('წარმატება', 'იმეილი დადასტურებულია!', [
-          { text: 'შესვლა', onPress: () => navigation.navigate('Login') }
+        Alert.alert(t('success'), t('success'), [
+          { text: t('login_btn'), onPress: () => navigation.navigate('Login') }
         ]);
       }
     } catch (error) {
-      Alert.alert('შეცდომა', error.response?.data?.message || 'არასწორი კოდი');
+      const serverMsg = error.response?.data?.message;
+      
+      // სერვერიდან წამოსული შეცდომების თარგმნა
+      if (serverMsg === "არასწორი კოდი" || serverMsg === "Invalid code") {
+        Alert.alert(t('error'), t('invalid_otp'));
+      } else {
+        Alert.alert(t('error'), serverMsg || t('error'));
+      }
     } finally {
       setLoading(false);
     }
@@ -36,8 +44,11 @@ export default function OTPScreen({ route, navigation }) {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>ვერიფიკაცია</Text>
-        <Text style={styles.subtitle}>კოდი გაიგზავნა მეილზე:{"\n"}<Text style={styles.emailText}>{email}</Text></Text>
+        <Text style={styles.title}>{t('verification')}</Text>
+        <Text style={styles.subtitle}>
+          {t('otp_sent')}{"\n"}
+          <Text style={styles.emailText}>{email}</Text>
+        </Text>
         
         <TextInput
           style={styles.input}
@@ -53,11 +64,11 @@ export default function OTPScreen({ route, navigation }) {
           onPress={handleVerify} 
           disabled={loading}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>დადასტურება</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('confirm')}</Text>}
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Text style={styles.backButtonText}>მეილის შეცვლა</Text>
+          <Text style={styles.backButtonText}>{t('change_email')}</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
