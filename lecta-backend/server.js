@@ -22,6 +22,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`🚀 Lecta Backend Running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Lecta Backend Running on port ${PORT}`);
+    console.log(`🔗 Local Network Access: http://192.168.100.5:${PORT}`);
 });

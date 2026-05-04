@@ -3,6 +3,8 @@ import { View, TextInput, TouchableOpacity, Text, StyleSheet, Alert, ActivityInd
 import { Trash2 } from 'lucide-react-native';
 import client from '../api/client';
 import { useTranslation } from 'react-i18next';
+import { insertNote, updateNote, deleteNote } from '../db';
+import NetInfo from '@react-native-community/netinfo';
 
 export default function CreateNoteScreen({ route, navigation }) {
   const { t } = useTranslation();
@@ -26,11 +28,25 @@ export default function CreateNoteScreen({ route, navigation }) {
   const handleSave = async () => {
     if (!title.trim()) return Alert.alert(t('error'), t('field_required'));
     setLoading(true);
+    
+    const noteTitle = title.trim();
+    const noteContent = content;
+
     try {
       if (isEditing) {
-        await client.patch(`/content/notes/${note.id}`, { title: title.trim(), content });
+        await updateNote(note.id, noteTitle, noteContent);
+        await client.patch(`/content/notes/${note.id}`, { title: noteTitle, content: noteContent });
       } else {
-        await client.post('/content/notes', { title: title.trim(), content, folderId });
+        await insertNote(folderId, noteTitle, noteContent);
+
+        const state = await NetInfo.fetch();
+        if (state.isConnected) {
+          try {
+            await client.post('/content/notes', { title: noteTitle, content: noteContent, folderId });
+          } catch (apiError) {
+            console.log("Sync failed, saved only on device");
+          }
+        }
       }
       navigation.goBack();
     } catch (e) { 
@@ -48,6 +64,7 @@ export default function CreateNoteScreen({ route, navigation }) {
         style: "destructive", 
         onPress: async () => {
           try {
+            await deleteNote(note.id);
             await client.delete(`/content/notes/${note.id}`);
             navigation.goBack();
           } catch (e) { 
@@ -59,32 +76,11 @@ export default function CreateNoteScreen({ route, navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
-      style={styles.container}
-    >
-      <TextInput 
-        style={styles.inputTitle} 
-        placeholder={t('title')} 
-        value={title} 
-        onChangeText={setTitle} 
-      />
-      <TextInput 
-        style={styles.inputContent} 
-        placeholder={t('text_placeholder')} 
-        multiline 
-        value={content} 
-        onChangeText={setContent} 
-        textAlignVertical="top" 
-      />
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+      <TextInput style={styles.inputTitle} placeholder={t('title')} value={title} onChangeText={setTitle} />
+      <TextInput style={styles.inputContent} placeholder={t('text_placeholder')} multiline value={content} onChangeText={setContent} textAlignVertical="top" />
       <TouchableOpacity style={styles.btn} onPress={handleSave} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.btnText}>
-            {isEditing ? t('update') : t('save')}
-          </Text>
-        )}
+        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>{isEditing ? t('update') : t('save')}</Text>}
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

@@ -3,6 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, 
 import { Plus, FileText, CheckCircle2, Circle, Sparkles, BrainCircuit, X, Trash2, Edit3 } from 'lucide-react-native';
 import client from '../api/client';
 import { useTranslation } from 'react-i18next';
+import { getNotesByFolder } from '../db'; // SQLite ფუნქცია
 
 export default function FolderDetailsScreen({ route, navigation }) {
   const { t } = useTranslation();
@@ -21,15 +22,24 @@ export default function FolderDetailsScreen({ route, navigation }) {
   const fetchNotes = async () => {
     try {
       setLoading(true);
+
+      // 1. ჯერ ვამოწმებთ ლოკალურ ბაზას
+      const localNotes = await getNotesByFolder(folderId);
+      if (localNotes.length > 0) {
+        setNotes(localNotes);
+      }
+
+      // 2. შემდეგ ვცდილობთ ბექენდიდან წამოღებას
       const res = await client.get(`/content/user-content/all`); 
       const currentFolder = res.data.data.find(f => f.id === folderId);
+      
       if (currentFolder) {
         setNotes(currentFolder.notes || []);
         setCurrentFolderName(currentFolder.name);
         setNewFolderName(currentFolder.name);
       }
     } catch (e) { 
-      console.log("Fetch Error:", e); 
+      console.log("Fetch Notes Error (Offline mode active):", e); 
     } finally { 
       setLoading(false); 
     }
@@ -177,7 +187,7 @@ export default function FolderDetailsScreen({ route, navigation }) {
         </View>
       </Modal>
 
-      {loading ? (
+      {loading && notes.length === 0 ? (
         <ActivityIndicator size="large" color="#6366F1" style={{marginTop: 50}} />
       ) : (
         <FlatList
@@ -199,7 +209,7 @@ export default function FolderDetailsScreen({ route, navigation }) {
                 
                 <View style={styles.noteInfo}>
                   <Text style={styles.noteTitle}>{item.title}</Text>
-                  <Text style={styles.noteDate}>{new Date(item.createdAt).toLocaleDateString()}</Text>
+                  <Text style={styles.noteDate}>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Just now'}</Text>
                 </View>
               </TouchableOpacity>
             );

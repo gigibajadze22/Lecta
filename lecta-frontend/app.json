@@ -18,6 +18,11 @@
       "package": "com.gigib.lecta",
       "softwareKeyboardLayoutMode": "pan"
     },
-    "plugins": []
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "78d7be5c-47ae-4c81-8941-8741f2272f50"
+      }
+    }
   }
 }

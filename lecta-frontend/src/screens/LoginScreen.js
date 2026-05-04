@@ -59,14 +59,17 @@ export default function LoginScreen({ navigation }) {
           return; 
         }
         showAlert(t('success'), "success");
+        
+        // --- შენახვა ლოკალურად ოფლაინ რეჟიმისთვის ---
         await AsyncStorage.setItem('userToken', token);
         await AsyncStorage.setItem('userId', user.id.toString());
+        await AsyncStorage.setItem('userName', user.name); // დამატებითი ინფორმაცია ოფლაინისთვის
+        
         setTimeout(() => navigation.replace('Home'), 1000);
       }
     } catch (error) {
       const serverMsg = error.response?.data?.message;
 
-      // ვამოწმებთ სერვერიდან წამოსულ შეტყობინებებს (ქართულ და ინგლისურ ვარიანტებს)
       if (
         error.response?.status === 401 || 
         serverMsg === "მომხმარებელი ვერ მოიძებნა" || 

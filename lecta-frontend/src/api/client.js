@@ -1,16 +1,17 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
+
+const manifest = Constants.expoConfig || Constants.manifest;
+const debuggerHost = manifest?.debuggerHost;
+const localhost = debuggerHost ? debuggerHost.split(':').shift() : '192.168.100.5';
 
 const client = axios.create({
-  // შეცვლილია .6-დან .5-ზე შენი ipconfig-ის მიხედვით
-  baseURL: 'http://192.168.100.5:3000/api', 
-  timeout: 5000, // 5 წამზე მეტხანს არ ალოდინო იუზერი
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: `http://${localhost}:3000/api`,
+  timeout: 5000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// ტოკენის მიბმის ინტერცეპტორი
 client.interceptors.request.use(
   async (config) => {
     try {
@@ -18,9 +19,7 @@ client.interceptors.request.use(
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
-    } catch (error) {
-      // თუ AsyncStorage-თან პრობლემაა, მაინც გაუშვი რექვესთი
-    }
+    } catch (error) {}
     return config;
   },
   (error) => Promise.reject(error)

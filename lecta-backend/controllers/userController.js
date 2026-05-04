@@ -10,8 +10,8 @@ const prisma = new PrismaClient();
 const sendVerificationEmail = async (email, otp) => {
     await sendEmail({
         email,
-        subject: 'Lecta - ვერიფიკაციის კოდი',
-        message: `თქვენი ვერიფიკაციის კოდია: ${otp}`
+        subject: 'Lecta - verify code',
+        message: `Your Verify Code Is: ${otp}`
     });
 };
 
@@ -108,7 +108,7 @@ export const resendOTP = async (req, res, next) => {
         const normalizedEmail = email.toLowerCase().trim();
         const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
-        if (!user) return next(new AppError('მომხმარებელი ვერ მოიძებნა', 404));
+        if (!user) return next(new AppError('User Not Found', 404));
 
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -121,7 +121,7 @@ export const resendOTP = async (req, res, next) => {
         });
 
         await sendVerificationEmail(normalizedEmail, otp);
-        res.status(200).json({ status: 'success', message: 'ახალი კოდი გაიგზავნა მეილზე' });
+        res.status(200).json({ status: 'success', message: 'New Code On Email' });
     } catch (error) { next(error); }
 };
 
@@ -131,7 +131,7 @@ export const forgotPassword = async (req, res, next) => {
         const { email } = req.body;
         const normalizedEmail = email.toLowerCase().trim();
         const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-        if (!user) return next(new AppError('მომხმარებელი ვერ მოიძებნა', 404));
+        if (!user) return next(new AppError('User Not Found', 404));
 
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
 

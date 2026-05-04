@@ -1,5 +1,23 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# Expo
+.expo/
+dist/
+web-build/
 
+# Dependencies
+node_modules/
+
+# Native folders (EAS generates these on the server)
+android/
+ios/
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Prisma
 /generated/prisma

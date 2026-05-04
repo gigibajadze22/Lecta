@@ -2,9 +2,9 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { User, Plus, Folder, FolderPlus, Trash2, X } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../api/client';
 import { useTranslation } from 'react-i18next';
+import { getFolders } from '../db'; // SQLite-დან წამოღება
 
 export default function HomeScreen({ navigation }) {
   const { t } = useTranslation();
@@ -17,17 +17,20 @@ export default function HomeScreen({ navigation }) {
   const fetchFolders = async () => {
     try {
       setLoading(true);
-      const cachedData = await AsyncStorage.getItem('cached_folders');
-      if (cachedData) { 
-        setFolders(JSON.parse(cachedData)); 
+      
+      // 1. ჯერ ვკითხულობთ SQLite-დან (Offline მხარდაჭერა)
+      const localFolders = await getFolders();
+      if (localFolders.length > 0) {
+        setFolders(localFolders);
       }
 
+      // 2. შემდეგ ვცდილობთ ბექენდიდან განახლებას
       const res = await client.get('/content/user-content/all');
       const freshData = res.data.data;
       setFolders(freshData);
-      await AsyncStorage.setItem('cached_folders', JSON.stringify(freshData));
+      
     } catch (e) { 
-      console.log("Fetch error:", e); 
+      console.log("Fetch error (Offline mode active):", e); 
     } finally { 
       setLoading(false); 
     }
@@ -107,7 +110,7 @@ export default function HomeScreen({ navigation }) {
         <FlatList
           data={folders}
           numColumns={2}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item.id.toString()}
           columnWrapperStyle={{ justifyContent: 'space-between' }}
           ListEmptyComponent={() => (
             <View style={styles.center}>
